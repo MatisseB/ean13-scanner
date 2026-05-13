@@ -1,0 +1,43 @@
+# Dependabot configuration with a 45-day cooldown on routine updates.
+#
+# Why the cooldown: fresh package releases occasionally ship malware that gets
+# caught and yanked within a few weeks. Holding non-security updates for 45 days
+# gives the ecosystem time to surface issues. Security advisories (CVE) bypass
+# the cooldown — Dependabot opens those immediately regardless.
+#
+# Docs: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 45
+      semver-major-days: 60
+      semver-minor-days: 45
+      semver-patch-days: 14
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "javascript"]
+
+  - package-ecosystem: "cargo"
+    directory: "/packages/ean13-scanner/crates/ean13-scanner"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 45
+      semver-major-days: 60
+      semver-minor-days: 45
+      semver-patch-days: 14
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "rust"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 45
+    open-pull-requests-limit: 3
+    labels: ["dependencies", "ci"]

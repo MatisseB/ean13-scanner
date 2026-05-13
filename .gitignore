@@ -1,0 +1,25 @@
+# JS / build artifacts
+node_modules/
+**/dist/
+**/tsconfig.tsbuildinfo
+.vite/
+.bun/
+
+# Rust / wasm build artifacts
+**/crates/*/pkg/
+**/crates/*/target/
+target/
+
+# Test outputs
+playwright-report/
+test-results/
+.playwright-cache/
+
+# Editor / OS
+.DS_Store
+*.log
+.direnv/
+.envrc.local
+
+# Legacy bun binary lockfile — `bun.lock` (text) replaces it and SHOULD be committed.
+bun.lockb

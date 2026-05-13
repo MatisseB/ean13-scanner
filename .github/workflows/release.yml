@@ -1,0 +1,116 @@
+name: release
+
+# Build the library and publish the resulting tarball.
+#
+# Triggers:
+#   * push of a `v*` tag (e.g. `v0.2.0`)     → builds, uploads artifact,
+#                                              creates a GitHub Release with
+#                                              the .tgz attached.
+#   * workflow_dispatch (manual)             → builds and uploads artifact
+#                                              only (no Release).
+#
+# The artifact is a standard npm-style tarball. Consumers can install with:
+#   bun add https://github.com/<owner>/<repo>/releases/download/v0.2.0/ean13-scanner-0.2.0.tgz
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # required to create / upload to a Release
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-tarball:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/ean13-scanner/crates/ean13-scanner
+
+      - name: Install wasm-pack + binaryen (wasm-opt)
+        run: |
+          curl -sSf https://rustwasm.github.io/wasm-pack/installer/init.sh | sh
+          sudo apt-get update && sudo apt-get install -y binaryen
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install JS deps
+        run: bun install --frozen-lockfile
+
+      - name: Audit (fail on moderate+)
+        run: bun run audit:js
+
+      - name: Cargo audit
+        uses: rustsec/audit-check@v2.0.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: packages/ean13-scanner/crates/ean13-scanner
+
+      - name: Build wasm (release + wasm-opt)
+        run: bun run wasm
+
+      - name: Build TypeScript library → dist/
+        run: bun run --filter ean13-scanner build
+
+      - name: Pack tarball
+        id: pack
+        working-directory: packages/ean13-scanner
+        run: |
+          npm pack --pack-destination=../..
+          TGZ=$(ls ../../ean13-scanner-*.tgz | head -n1)
+          echo "tgz=$TGZ" >> "$GITHUB_OUTPUT"
+          echo "tgz_name=$(basename "$TGZ")" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tarball contents
+        run: |
+          TGZ="${{ steps.pack.outputs.tgz }}"
+          echo "Inspecting $TGZ"
+          tar -tzf "$TGZ" | sort
+          # Sanity: the wasm artifact must be inside.
+          tar -tzf "$TGZ" | grep -q "ean13_scanner_bg.wasm" \
+            || (echo "::error::wasm artifact missing from tarball" && exit 1)
+          # Sanity: dist entry point must be inside.
+          tar -tzf "$TGZ" | grep -q "dist/index.js" \
+            || (echo "::error::dist/index.js missing from tarball" && exit 1)
+
+      - name: Upload artifact (90-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.tgz_name }}
+          path: ${{ steps.pack.outputs.tgz }}
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.pack.outputs.tgz }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            ## Install
+
+            ```sh
+            bun  add https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ steps.pack.outputs.tgz_name }}
+            npm  install   https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ steps.pack.outputs.tgz_name }}
+            pnpm add       https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ steps.pack.outputs.tgz_name }}
+            ```
+
+            The bundle includes the Rust→WebAssembly decoder (LGPL-3.0 via
+            zedbar) and the TypeScript shell (Apache-2.0). See `NOTICE` inside
+            the tarball for the full attribution and compliance notes.

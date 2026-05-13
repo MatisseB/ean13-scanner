@@ -1,0 +1,32 @@
+{
+  "name": "ean13-scanner",
+  "version": "0.2.0",
+  "description": "Phone-friendly EAN-13 barcode scanner backed by a Rust → WebAssembly decoder (zedbar).",
+  "license": "Apache-2.0 AND LGPL-3.0-or-later",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/**",
+    "crates/ean13-scanner/pkg/**",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "wasm": "wasm-pack build crates/ean13-scanner --target web --release --out-dir pkg && wasm-opt -O3 --strip-debug --enable-bulk-memory --enable-reference-types --enable-multivalue --enable-nontrapping-float-to-int --enable-sign-ext -o crates/ean13-scanner/pkg/ean13_scanner_bg.wasm crates/ean13-scanner/pkg/ean13_scanner_bg.wasm && rm -f crates/ean13-scanner/pkg/.gitignore",
+    "wasm:dev": "wasm-pack build crates/ean13-scanner --target web --dev --out-dir pkg && rm -f crates/ean13-scanner/pkg/.gitignore",
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist crates/ean13-scanner/pkg",
+    "test:rust": "cargo test --manifest-path crates/ean13-scanner/Cargo.toml",
+    "test": "echo 'no JS tests in library'",
+    "pack:tgz": "bun run wasm && bun run build && bun pm pack --destination ../.."
+  },
+  "keywords": ["ean-13", "ean13", "barcode", "scanner", "wasm", "rust", "zbar"]
+}

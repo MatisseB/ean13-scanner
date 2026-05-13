@@ -1,0 +1,36 @@
+ean13-scanner
+=============
+
+Copyright (c) 2026 the ean13-scanner authors.
+
+This software is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+---
+
+Third-party components
+----------------------
+
+The compiled WebAssembly artifact at
+`packages/ean13-scanner/crates/ean13-scanner/pkg/ean13_scanner_bg.wasm`
+statically links the Rust crate `zedbar`
+(https://github.com/eventualbuddha/zedbar), a Rust port of the ZBar barcode
+library.
+
+`zedbar` is distributed under the GNU Lesser General Public License v3.0 or
+later (LGPL-3.0-or-later). Consequently the `.wasm` artifact — as a "combined
+work" in the LGPL sense — is also subject to LGPL-3.0 terms when redistributed.
+
+Compliance summary
+------------------
+
+  * Source for the linked version of `zedbar` is fetchable from crates.io and
+    pinned via `packages/ean13-scanner/crates/ean13-scanner/Cargo.lock`.
+  * Users may replace `zedbar` with a modified version by editing
+    `packages/ean13-scanner/crates/ean13-scanner/Cargo.toml` and running
+    `bun run wasm` to rebuild — no DRM / signing prevents this (LGPL-3.0 §4).
+  * If you redistribute the `.wasm` (or a bundled app containing it), include
+    this NOTICE and either ship the corresponding source of `zedbar` or
+    provide a written offer for it valid for at least three years.
+
+The TypeScript and React source in this repository (everything outside the
+linked `zedbar` code) is Apache-2.0 licensed.

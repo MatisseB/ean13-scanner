@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "~/*": ["src/*"],
+      "ean13-scanner": ["../../packages/ean13-scanner/src/index.ts"]
+    }
+  },
+  "include": [
+    "src",
+    "vite.config.ts",
+    "../../packages/ean13-scanner/src",
+    "../../packages/ean13-scanner/crates/ean13-scanner/pkg/*.d.ts"
+  ]
+}

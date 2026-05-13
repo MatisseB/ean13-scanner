@@ -1,0 +1,41 @@
+name: audit
+
+# Runs on every PR + daily at 06:00 UTC, so vulnerabilities published *after*
+# a PR was merged still surface within 24 h. `bun audit` checks the npm side,
+# `cargo audit` checks the Rust crate graph against RustSec.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-js:
+    name: bun audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: bun install
+        run: bun install --frozen-lockfile
+      - name: bun audit
+        run: bun audit --audit-level=moderate
+
+  audit-rust:
+    name: cargo audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: rustsec/audit-check@v2.0.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: packages/ean13-scanner/crates/ean13-scanner

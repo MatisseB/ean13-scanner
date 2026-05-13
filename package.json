@@ -1,0 +1,33 @@
+{
+  "name": "ean13-scanner-monorepo",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "wasm": "bun run --filter ean13-scanner wasm",
+    "wasm:dev": "bun run --filter ean13-scanner wasm:dev",
+    "dev": "bun run --filter demo dev",
+    "dev:https": "bun run --filter demo dev:https",
+    "build": "bun run --filter demo build",
+    "preview": "bun run --filter demo preview",
+    "test": "bun run --filter '*' test",
+    "test:rust": "bun run --filter ean13-scanner test:rust",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium firefox webkit",
+    "test:e2e:ui": "playwright test --ui",
+    "check": "biome check --write .",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "audit": "bun run audit:js && bun run audit:rust",
+    "audit:js": "bun audit --audit-level=moderate",
+    "audit:rust": "cargo audit --file packages/ean13-scanner/crates/ean13-scanner/Cargo.lock",
+    "verify": "bun run test:rust && bun run wasm:dev && bun run lint && bun run --filter demo typecheck && bun run test && bun run build && bun run audit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@playwright/test": "1.59.1",
+    "@types/node": "^25.7.0",
+    "typescript": "^5.9.3"
+  }
+}
