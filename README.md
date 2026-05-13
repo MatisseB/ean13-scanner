@@ -5,6 +5,10 @@
 > upstream `zedbar`'s test suite, and no version is on any registry yet.
 > Don't depend on it for anything you care about.
 
+### 🔗 Live demo: **<https://barcode.matissebrard.com/>**
+
+Open it on your phone — needs camera permission and a real barcode in frame.
+
 Phone-friendly EAN-13 barcode scanner. Rust → WebAssembly decoder
 (via [zedbar](https://github.com/eventualbuddha/zedbar), a Rust port of ZBar)
 with a small TypeScript camera-orchestration layer on top. Native
